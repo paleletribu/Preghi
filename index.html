@@ -10,11 +10,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Preghi">
 <script>
-/* Mk ⎊85.6: aggiornamento automatico. __MKB = numero Mk di questo file (unico punto da cambiare a ogni consegna) */
-window.__MKB="Mk ⎊85.6";window.__UPD_URL="https://paleletribu.github.io/Preghi/index.html";
+/* Mk ⎊1.6: aggiornamento automatico. __MKB = numero Mk di questo file (unico punto da cambiare a ogni consegna) */
+window.__MKB="Mk ⎊1.6";window.__UPD_URL="https://paleletribu.github.io/Preghi/index.html";
 (function(){
- function num(x){var m=String(x).match(/(\d+)(?:\.(\d+))?/);return m?[+m[1],+(m[2]||0)]:[0,0]}
- window.__gt=function(a,b){a=num(a);b=num(b);return a[0]>b[0]||(a[0]===b[0]&&a[1]>b[1])};
+ function num(x){x=String(x);var m=x.match(/(\d+)(?:\.(\d+))?/);if(!m)return[0,0,0];var a=+m[1],b=+(m[2]||0);
+  if(x.indexOf('\u238a')<0||a===85)return[0,a,b];return[1,a,b]}/* ⎊85.N = vecchio schema; ⎊A.B (A<85) = nuovo schema, sempre piu' recente */
+ window.__gt=function(a,b){a=num(a);b=num(b);for(var i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i]}return false};
  try{
   if(window.top!==window||localStorage.getItem('lp_auto')==='0')return;
   var u=localStorage.getItem('lp_upd');if(!u)return;
