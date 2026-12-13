@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Preghi">
 <script>
 /* Mk ⎊1.6: aggiornamento automatico. __MKB = numero Mk di questo file (unico punto da cambiare a ogni consegna) */
-window.__MKB="Mk ⎊1.8";window.__UPD_URL="https://raw.githubusercontent.com/paleletribu/Preghi/main/index.html";window.__UPD_URLS=[window.__UPD_URL,"https://paleletribu.github.io/Preghi/index.html"];
+window.__MKB="Mk ⎊1.9";window.__UPD_URL="https://raw.githubusercontent.com/paleletribu/Preghi/main/index.html";window.__UPD_URLS=[window.__UPD_URL,"https://paleletribu.github.io/Preghi/index.html"];
 (function(){
  function num(x){x=String(x);var m=x.match(/(\d+)(?:\.(\d+))?/);if(!m)return[0,0,0];var a=+m[1],b=+(m[2]||0);
   if(x.indexOf('\u238a')<0||a===85)return[0,a,b];return[1,a,b]}/* ⎊85.N = vecchio schema; ⎊A.B (A<85) = nuovo schema, sempre piu' recente */
@@ -639,7 +639,12 @@ function timeIcon(d){
  return '<svg viewBox="0 0 24 24"><path d="M17 15.5A7.5 7.5 0 0 1 8.5 5a7.5 7.5 0 1 0 8.5 10.5z"/><circle cx="18" cy="5" r="1.3"/><circle cx="21" cy="10" r=".9"/><circle cx="14.5" cy="3" r=".8"/></svg>';
 }
 var ixOpen=false,qEdit=false,qSel=-1,qAdd=-1;const QMAX=12;
-function qGet(def){let q=st.get('quick',null);if(Array.isArray(q)&&!st.get('qmig66',0)){try{ensurePrep();q=q.map(x=>x&&x.l==='Compieta'?{l:'Præparatio ad missam',h:'#/p/'+PID}:x);st.set('quick',q);st.set('qmig66',1)}catch(e){}}if(!Array.isArray(q))q=def.map(([l,h])=>({l,h}));q=q.slice(0,QMAX).map(x=>x&&x.h?x:null);while(q.length<QMAX)q.push(null);return q}
+/* Mk ⎊1.9: l'accesso rapido resta quello scelto: al primo avvio le voci iniziali vengono salvate e nessun aggiornamento le cambia piu' */
+function qNorm(q){let ch=false;const o=q.map(x=>{if(!x||!x.h)return x;const m=x.h.match(/^#\/([ps])\/(\d+)$/);if(!m)return x;const id=+m[2];let y=x;
+ try{if(m[1]==='s'){const sc=S[id];if(sc&&!sc.my){if(!x.k){y=Object.assign({},x,{k:sc.t});ch=true}else if(sc.t!==x.k){const i=secIdx(x.k);if(i>=0&&!S[i].my){y=Object.assign({},x,{h:'#/s/'+i});ch=true}}}}
+ else if(id<RID&&P[id]){if(!x.k){y=Object.assign({},x,{k:P[id].t});ch=true}else if(P[id].t!==x.k){const pp=byTitle(x.k);if(pp&&pp.id<RID){y=Object.assign({},x,{h:'#/p/'+pp.id});ch=true}}}}catch(e){}
+ return y});return [o,ch]}
+function qGet(def){let q=st.get('quick',null);if(Array.isArray(q)&&!st.get('qmig66',0)){try{ensurePrep();q=q.map(x=>x&&x.l==='Compieta'?{l:'Præparatio ad missam',h:'#/p/'+PID}:x);st.set('quick',q);st.set('qmig66',1)}catch(e){}}if(!Array.isArray(q)){q=def.map(([l,h])=>({l,h}));q=qNorm(q)[0];try{st.set('quick',q);st.set('qmig66',1)}catch(e){}}else{const r=qNorm(q);if(r[1]){q=r[0];try{st.set('quick',q)}catch(e){}}}q=q.slice(0,QMAX).map(x=>x&&x.h?x:null);while(q.length<QMAX)q.push(null);return q}
 function qOpts(){ensureDerived();let o=`<option value="">— scegli cosa mettere —</option><option value="#/p/${RID}|Rosario di oggi">Rosario di oggi</option>`;S.forEach((s,i)=>{o+=`<optgroup label="${esc(s.t)}"><option value="#/s/${i}|${esc(s.t)}">Tutta la sezione: ${esc(s.t)}</option>`;s.p.forEach(id=>{if(P[id]&&!(s.p.length===1&&P[id].t===s.t))o+=`<option value="#/p/${id}|${esc(P[id].t)}">${esc(P[id].t)}</option>`});o+='</optgroup>'});return o}
 function quickHTML(def){
  const q=qGet(def);qDefCache=def;
