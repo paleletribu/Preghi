@@ -11,12 +11,19 @@
 <meta name="apple-mobile-web-app-title" content="Preghi">
 <script>
 /* Mk ⎊1.6: aggiornamento automatico. __MKB = numero Mk di questo file (unico punto da cambiare a ogni consegna) */
-window.__MKB="Mk ⎊1.10";window.__UPD_URL="https://raw.githubusercontent.com/paleletribu/Preghi/main/index.html";window.__UPD_URLS=[window.__UPD_URL,"https://paleletribu.github.io/Preghi/index.html"];
+window.__MKB="Mk ⎊1.11";window.__UPD_URL="https://raw.githubusercontent.com/paleletribu/Preghi/main/index.html";window.__UPD_URLS=[window.__UPD_URL,"https://paleletribu.github.io/Preghi/index.html"];
 (function(){
  function num(x){x=String(x);var m=x.match(/(\d+)(?:\.(\d+))?/);if(!m)return[0,0,0];var a=+m[1],b=+(m[2]||0);
   if(x.indexOf('\u238a')<0||a===85)return[0,a,b];return[1,a,b]}/* ⎊85.N = vecchio schema; ⎊A.B (A<85) = nuovo schema, sempre piu' recente */
  window.__gt=function(a,b){a=num(a);b=num(b);for(var i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i]}return false};
- try{localStorage.removeItem('lp_upd');localStorage.removeItem('lp_boot');localStorage.removeItem('lp_updfail')}catch(e){}/* niente piu' sostituzione a caldo della pagina: dava schermata nera */
+ try{
+  if(window.top!==window||localStorage.getItem('lp_auto')==='0'||!/Chrome\//.test(navigator.userAgent)||/CriOS|EdgiOS|FxiOS/.test(navigator.userAgent))return;/* solo motore Chromium (Android/APK): altrove la pagina online e' gia' sempre l'ultima */
+  var u=localStorage.getItem('lp_upd');if(!u)return;
+  var m=u.match(/window\.__MKB="([^"]*)"/);if(!m||!window.__gt(m[1],window.__MKB))return;
+  if(localStorage.getItem('lp_boot')===m[1]){localStorage.setItem('lp_updfail',m[1]);localStorage.removeItem('lp_upd');localStorage.removeItem('lp_boot');return}/* la copia scaricata non e' partita: si resta su questa */
+  if(localStorage.getItem('lp_updfail')===m[1])return;
+  localStorage.setItem('lp_boot',m[1]);document.open();document.write(u);document.close();window.stop();setTimeout(function(){try{dispatchEvent(new Event('load'))}catch(e){}},0);
+ }catch(e){try{localStorage.removeItem('lp_boot')}catch(x){}}
 })();
 </script>
 <title>Preghi</title>
@@ -1910,14 +1917,14 @@ addEventListener('load',function(){setTimeout(function(){try{render()}catch(e){}
 
 /* Mk ⎊85.6: controllo aggiornamenti online (GitHub Pages) */
 (function(){
+ try{localStorage.removeItem('lp_boot')}catch(e){}
  const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){return 1}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
  const mkOf=t=>{const m=String(t).match(/window\.__MKB="([^"]*)"/);return m?m[1]:''};
  const isOn=()=>LS.g('lp_auto')!=='0';
 
- function hosted(){return /github\.io$|claude\.(ai|site)$/.test(location.hostname)||/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'}
- function banner(mk){if(document.getElementById('updb'))return;const w=hosted(),d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99998;background:var(--ac);color:#000;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 4px 18px #0008;display:flex;justify-content:space-between;align-items:center;gap:10px';
-  d.innerHTML='<span>'+(w?'Nuova versione pronta ('+mk.replace(/^Mk\s*/,'Mk ')+')':'C’è la versione '+mk.replace(/^Mk\s*/,'Mk ')+': per averla rifai l’APK')+'</span><button style="background:#000;color:#fff;border-radius:12px;padding:9px 14px;font:inherit">'+(w?'Aggiorna':'OK')+'</button>';
-  d.querySelector('button').onclick=()=>{if(w){try{window.top.location.reload()}catch(e){location.reload()}}else d.remove()};document.body.appendChild(d)}
+ function banner(mk){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:99998;background:var(--ac);color:#000;border-radius:16px;padding:14px 16px;font-weight:600;box-shadow:0 4px 18px #0008;display:flex;justify-content:space-between;align-items:center;gap:10px';
+  d.innerHTML='<span>Nuova versione pronta ('+mk.replace(/^Mk\s*/,'Mk ')+')</span><button style="background:#000;color:#fff;border-radius:12px;padding:9px 14px;font:inherit">Aggiorna</button>';
+  d.querySelector('button').onclick=()=>{try{window.top.location.reload()}catch(e){location.reload()}};document.body.appendChild(d)}
  async function check(manual){
   if(!window.__UPD_URL||(!manual&&!isOn()))return 'off';
   const urls=window.__UPD_URLS||[window.__UPD_URL];let why='';
@@ -1925,16 +1932,16 @@ addEventListener('load',function(){setTimeout(function(){try{render()}catch(e){}
    try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok){why='errore '+r.status;continue}const t=await r.text();const mk=mkOf(t);
     if(!mk||t.length<100000){why='file non valido';continue}
     LS.s('lp_updlast',new Date().toLocaleString('it-IT'));
-    if(window.__gt(mk,window.__MKB)){banner(mk);return 'new:'+mk}
+    if(window.__gt(mk,window.__MKB)){const stored=mkOf(LS.g('lp_upd')||'');if(!stored||window.__gt(mk,stored)){if(LS.s('lp_upd',t)){window.__updWhy='memoria piena';return 'err'}LS.d('lp_updfail');LS.d('lp_boot')}banner(mk);return 'new:'+mk}
     return 'ok'}catch(e){why=(e&&e.message)||'rete'}}
   window.__updWhy=why;return 'err'}
  addEventListener('load',function(){setTimeout(()=>check(false),4000)});
  addEventListener('load',function(){if(typeof infoView!=='function')return;const o=infoView;infoView=function(){
-  const h='<div class="set" id="upd"><label>Aggiornamento automatico</label><div class="seg" style="margin:6px 0"><button data-updo="1" class="'+(isOn()?'on':'')+'">Attivo</button><button data-updo="0" class="'+(isOn()?'':'on')+'">No</button></div><button class="pill" data-updc="1" style="width:100%;padding:12px">Controlla ora</button><div class="note" id="updn" style="font-style:normal;margin-top:6px">Versione installata: '+esc(window.__MKB)+'. Se online c’è una versione più nuova, ti avvisa.'+(LS.g('lp_updlast')?' Ultimo controllo riuscito: '+esc(LS.g('lp_updlast'))+'.':'')+'</div></div>';
+  const h='<div class="set" id="upd"><label>Aggiornamento automatico</label><div class="seg" style="margin:6px 0"><button data-updo="1" class="'+(isOn()?'on':'')+'">Attivo</button><button data-updo="0" class="'+(isOn()?'':'on')+'">No</button></div><button class="pill" data-updc="1" style="width:100%;padding:12px">Controlla ora</button><div class="note" id="updn" style="font-style:normal;margin-top:6px">Versione installata: '+esc(window.__MKB)+'. Se online c’è una versione più nuova, la scarica da sola: tocchi “Aggiorna” e basta.'+(LS.g('lp_updlast')?' Ultimo controllo riuscito: '+esc(LS.g('lp_updlast'))+'.':'')+'</div></div>';
   return o().replace('<div class="set" id="prot">',h+'<div class="set" id="prot">')}});
  document.addEventListener('click',async function(e){const a=e.target.closest&&e.target.closest('[data-updo]'),c=e.target.closest&&e.target.closest('[data-updc]');
   if(a){e.stopPropagation();LS.s('lp_auto',a.dataset.updo);document.querySelectorAll('[data-updo]').forEach(b=>b.classList.toggle('on',b===a));return}
-  if(c){e.stopPropagation();const n=document.getElementById('updn');if(n)n.textContent='Controllo in corso…';const r=await check(true);if(n)n.textContent=r==='ok'?'Sei già alla versione più recente ('+window.__MKB+').':r.indexOf('new:')===0?'Trovata una versione più nuova: '+r.slice(4)+'. Guarda l’avviso in basso.':'Non riesco a controllare adesso ('+(window.__updWhy||'sei online?')+').'}},true);
+  if(c){e.stopPropagation();const n=document.getElementById('updn');if(n)n.textContent='Controllo in corso…';const r=await check(true);if(n)n.textContent=r==='ok'?'Sei già alla versione più recente ('+window.__MKB+').':r.indexOf('new:')===0?'Trovata una versione più nuova: '+r.slice(4)+'. Tocca “Aggiorna” in basso.':'Non riesco a controllare adesso ('+(window.__updWhy||'sei online?')+').'}},true);
 })();
 </script>
 </body>
