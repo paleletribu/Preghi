@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Preghi">
 <script>
 /* Mk ⎊1.6: aggiornamento automatico. __MKB = numero Mk di questo file (unico punto da cambiare a ogni consegna) */
-window.__MKB="Mk ⎊1.12";window.__UPD_URL="https://raw.githubusercontent.com/paleletribu/Preghi/main/index.html";window.__UPD_URLS=[window.__UPD_URL,"https://paleletribu.github.io/Preghi/index.html"];
+window.__MKB="Mk ⎊1.13";window.__UPD_URL="https://raw.githubusercontent.com/paleletribu/Preghi/main/index.html";window.__UPD_URLS=[window.__UPD_URL,"https://paleletribu.github.io/Preghi/index.html"];
 (function(){
  function num(x){x=String(x);var m=x.match(/(\d+)(?:\.(\d+))?/);if(!m)return[0,0,0];var a=+m[1],b=+(m[2]||0);
   if(x.indexOf('\u238a')<0||a===85)return[0,a,b];return[1,a,b]}/* ⎊85.N = vecchio schema; ⎊A.B (A<85) = nuovo schema, sempre piu' recente */
@@ -1932,6 +1932,29 @@ addEventListener('load',function(){setTimeout(function(){try{render()}catch(e){}
  document.addEventListener('click',function(e){const v=document.getElementById('view');if(!v||!v.contains(e.target))return;let el=e.target;
   while(el&&el!==v){const tx=el.innerText||'';if(tx.length<400&&/giorno \d+ di \d+/.test(tx)&&/Novena di Natale/.test(tx)){window.NVDATE=(location.hash.indexOf('cal')>=0&&typeof calSel!=='undefined')?new Date(calSel):new Date();return}el=el.parentElement}},true);
 })();
+
+/* Mk ⎊1.13: Novena di Natale, secondo testo a scelta (antifone O) */
+(function(){
+ const D=[["Preparate la via", "Isaia 40,3; Giovanni 1,23", "Signore Gesù, Giovanni ha gridato nel deserto di prepararti la strada. Anche in noi ci sono strade storte: rancori, fretta, distrazioni. Raddrizzale tu. Donaci in questi nove giorni un po' di silenzio, perché il tuo arrivo non ci trovi occupati altrove. Vieni, Signore Gesù."], ["O Sapienza", "Sapienza 8,1; Matteo 1,1-17", "O Sapienza, che reggi il mondo con forza e dolcezza, tu sei entrato in una famiglia segnata da santi e peccatori. Entra anche nella nostra storia, con le sue pagine che vorremmo cancellare. Insegnaci a scegliere ciò che piace al Padre. Vieni a insegnarci la via."], ["O Adonai", "Esodo 3,1-8; Matteo 1,18-24", "O Signore, che hai parlato a Mosè dal roveto, ora ti fai vicino nel silenzio di Nazaret. Giuseppe non capiva tutto, eppure si fidò e prese con sé Maria. Dacci la sua obbedienza pronta e senza rumore. Vieni a liberarci con la tua mano potente."], ["O Germoglio di Iesse", "Isaia 11,1; Luca 1,5-25", "O Germoglio spuntato da un tronco che sembrava secco, tu hai dato un figlio a Zaccaria ed Elisabetta quando non speravano più. Fa' rifiorire ciò che in noi e nelle nostre comunità si è inaridito. Vieni a salvarci, non tardare."], ["O Chiave di Davide", "Isaia 22,22; Luca 1,26-38", "O Chiave di Davide, il sì di Maria ti ha aperto la porta del mondo. Apri le porte che teniamo chiuse per paura o per orgoglio. Libera chi è prigioniero del peccato, della solitudine, della tristezza. Come la serva del Signore, diciamo: avvenga per noi secondo la tua parola."], ["O Astro che sorgi", "Malachia 3,20; Luca 1,39-45", "O Sole di giustizia, ancora nascosto nel grembo di tua Madre, hai fatto sussultare Giovanni di gioia. Illumina chi cammina nel buio. Rendici come Maria, che si mette in viaggio in fretta e porta te nelle case. Vieni a rischiarare le nostre notti."], ["O Re delle genti", "Aggeo 2,7; Luca 1,46-55", "O Re atteso da tutti i popoli, tu rovesci i potenti e innalzi gli umili. Vieni con la tua pace dove c'è guerra, con il tuo pane dove c'è fame. Donaci il cuore del Magnificat: povero, grato, capace di riconoscere le grandi cose che fai."], ["O Emmanuele", "Isaia 7,14; Luca 1,57-66", "O Emmanuele, Dio con noi, non ti accontenti di guardarci dall'alto: vieni ad abitare la nostra carne. Resta nelle famiglie, accanto ai malati, in mezzo ai ragazzi e ai giovani. Sciogli la nostra lingua, come a Zaccaria, perché sappiamo benedirti."], ["La vigilia", "Luca 1,67-79; Luca 2,1-7", "Signore Gesù, per te non c'era posto nell'alloggio. Questa notte trova posto in noi. Maria e Giuseppe, accompagnateci fino a Betlemme: fateci inginocchiare davanti al Bambino con stupore, e rialzare pronti a servirlo nei più piccoli. Vieni, Signore Gesù."]];
+ const NM='Novena di Natale',T2='Novena di Natale – antifone O';
+ const day=d=>[['s','Giorno '+d+' di 9 · '+D[d-1][0]],['r',D[d-1][1]],
+  ['p','Nel nome del Padre e del Figlio e dello Spirito Santo. Amen.'],
+  ['p','V. Il Signore è vicino.<br>R. Venite, adoriamo.'],
+  ['p','Vieni, Spirito Santo: tu che hai fatto di Maria la dimora del Figlio, prepara anche il nostro cuore ad accoglierlo.'],
+  ['p',D[d-1][2]],['r','3 Ave Maria'],['p','Gloria al Padre.'],
+  ['p','Cuore Immacolato di Maria, che per primo hai custodito il Verbo fatto carne, insegnaci ad attenderlo con il tuo amore. Amen.'],
+  ['p','V. Vieni, Signore Gesù.<br>R. Vieni, e non tardare.']];
+ function ensure(){const id=RID+95;if(P[id])return;const o={id,t:T2,l:'it'};
+  Object.defineProperty(o,'b',{enumerable:true,get:function(){
+   let a=null;try{a=!window.NVDATE?null:novene(window.NVDATE).find(x=>x.name===NM)}catch(e){}
+   if(a&&a.day>=1&&a.day<=9)return day(a.day);
+   return D.flatMap((x,i)=>day(i+1))}});
+  P[id]=o;const si=S.findIndex(x=>x.t==='Preghiere in varie circostanze');if(si>=0&&!S[si].p.includes(id))S[si].p.push(id)}
+ NVV[NM]=[{lab:'Il testo che avevi mandato',t:NM},{lab:'Antifone O (un testo per giorno)',t:T2}];
+ const oN=novene;novene=function(d){try{ensure()}catch(e){}const r=oN(d);r.forEach(x=>{if(x.name===NM){const v=NVV[NM][nvSel(NM)||0];if(v)x.t=v.t}});return r};
+ addEventListener('load',function(){try{ensure();render()}catch(e){}});
+})();
+
 
 /* Mk ⎊85.6: controllo aggiornamenti online (GitHub Pages) */
 (function(){
